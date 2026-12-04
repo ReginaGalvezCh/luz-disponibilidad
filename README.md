@@ -1,59 +1,44 @@
 # Availability Light
 
-An independent project to make it clear when it is a good time to interrupt someone. The first pilot will use manual control. The product vision includes calendar and active-call signals, subject to permissions and capabilities that still need verification.
+Availability Light began with a personal question: how can someone at home know whether it is a good moment to interrupt me without seeing my calendar or meeting details? That question also matters when people coordinate remotely. The longer-term vision is a gentle, accessible signal for people sharing a place or working across rooms and distances. The current repository contains a **local software prototype** with fictional people and rooms. It does not contain a working light or live account integrations.
 
-## Status
+## What works today
 
-Public design and discovery stage. The repository currently contains specifications and a proposed technology map; it does not yet contain firmware, a working device, or account integrations. Google Meet, Google Calendar, Microsoft Teams, and Outlook are provisional candidate sources, not verified integrations.
+- A React and TypeScript browser demo shows three fictional people and two rooms, with English and Spanish demo text.
+- A pure TypeScript evidence engine accepts manual, calendar-like, and call-like synthetic claims in an append-only in-memory log.
+- Claims have validity windows and receipt times. The engine can replay a state at a chosen simulated time using only evidence known by a chosen receipt time. Corrections and retractions change later replays.
+- The demo policy marks a person Busy when a current source says Busy, Available only when every required source currently says Available, and Unknown otherwise. A room is Busy if anyone assigned to it is Busy, Unknown if nobody is Busy and someone is Unknown, and Available only if everyone is Available. These rules are provisional product decisions.
+- Six behavior tests cover expiry boundaries, incomplete evidence, corrections, retractions, reimporting, order independence, and room aggregation.
 
-## Initial scope
+This is a small executable foundation. It does **not yet** provide durable storage, source-specific freshness rules, a complete event-history interface, configurable room policies, Lingui catalogs, reference-model testing, or large-scale replay. Those are the substantive next steps; the current demo does not establish their performance or correctness.
 
-- Show distinguishable available, unavailable, and unknown states.
-- Provide manual control and a clear way to override or reset the state.
-- Design calendar occupancy and active-call detection as separate signals.
-- Define precedence among manual control, calendar, and meeting signals before implementing automation.
-- Keep meeting titles, participants, and other details away from the light.
+## Run locally
 
-## Technology map
+Use Node.js 22 or newer. Installing packages requires a package source or a populated local cache; the app itself uses no account, network API, Docker, GPU, or sound.
 
-| Area | Current direction | Status |
-| --- | --- | --- |
-| Physical signal | A locally controlled light with available, unavailable, and unknown states readable without color alone. | First-pilot behavior; light and control hardware open. |
-| Calendar sources | Google Calendar and Outlook are candidate sources for scheduled busy time. | Product scope; account permissions and integration method unverified. |
-| Active-call sources | Google Meet and Microsoft Teams are candidate sources for actual calls. | Product scope; detection capability and permissions unverified. |
-| State logic | Keep manual, calendar, and active-call signals separate; define precedence and failure behavior before automation. | Architecture decision pending. |
-| Localization | English source copy and Spanish translation. Use Lingui if the control interface is JavaScript/TypeScript. | Language direction agreed; Lingui not installed. |
-| Platform and power | Controller, connectivity, power, and enclosure. | Open pending placement and integration tests. |
+```bash
+npm ci
+npm test
+npm run build
+npm run dev
+```
 
-## Documents
+Open the local URL printed by Vite. The demo keeps its log in memory and resets on reload. All people, rooms, and signal data are fictional.
 
-- [Pilot specification](specs/001-availability-state/spec.md).
-- [Shared method and architecture](docs/method.md).
+## Direction
 
-## Next decisions
+The intended project is a privacy-conscious evidence system for multiple people and physical or virtual rooms over simulated months of events. It should represent source validity, late and out-of-order observations, corrections and retractions, and explain why a state is Busy or Unknown. Deterministic replay must keep displayed person and room states consistent with the underlying evidence. A tentative test scenario is 20 people, 10 rooms, four sources per person, and 100,000 synthetic events over six simulated months; this is a target to validate, **not a measured capability**.
 
-Which personal and work accounts may be connected; available permissions; reliable active-call signals; source precedence; state duration; physical controls; reading distance; and treatment of private data.
+A later physical light should receive only a derived state. Google Calendar, Google Meet, Outlook, and Microsoft Teams remain candidate product integrations whose permissions and reliability have not been verified. The local prototype uses no real accounts or personal information.
 
-## Follow the work
+## Repository guide
 
-This project is being shared early so its requirements, experiments, and trade-offs can be reviewed as they develop. The pilot specification describes intended behavior, not a validated device. Upcoming measurements and design decisions will be recorded here; GitHub Issues will track bounded next steps. Suggestions and questions are welcome through Issues.
+- [Availability-state specification](specs/001-availability-state/spec.md) distinguishes current behavior from planned behavior and open questions.
+- [Shared maker-project method](docs/method.md) describes documentation and localization direction.
+- [MIT license](LICENSE).
 
-## First development cycle (planned)
+The next development cycle should first settle the actual evidence and room policies, then add durable event storage and replay, strengthen correctness with a reference model and generated cases, expand the interface and localization, and measure the stated synthetic scenario. Existing issues document the earlier manual-first pilot and should be revised as those decisions are made.
 
-The next inspectable artifact is a local, manual-only availability simulator. It can test interaction and localization before a physical device or account integration exists. Work is tracked in small issues:
+## Privacy
 
-1. [Validate the viewing scenario and manual states](https://github.com/ReginaGalvezCh/luz-disponibilidad/issues/2).
-2. [Define state transitions and the privacy boundary](https://github.com/ReginaGalvezCh/luz-disponibilidad/issues/3).
-3. [Build and test an accessible English/Spanish simulator](https://github.com/ReginaGalvezCh/luz-disponibilidad/issues/4).
-4. [Exercise external signals with synthetic fixtures](https://github.com/ReginaGalvezCh/luz-disponibilidad/issues/5).
-5. [Assess Google and Microsoft integration feasibility](https://github.com/ReginaGalvezCh/luz-disponibilidad/issues/6).
-
-The simulator will not claim that calendar or active-call detection works with real accounts. Hardware, account permissions, and source precedence remain open decisions.
-
-## Safety and privacy
-
-Do not publish OAuth credentials, access tokens, work account information, calendar events, meeting titles, participant names, or schedules. Any future demo should use synthetic data and expose only a derived availability state.
-
-## License
-
-[MIT](LICENSE) covers the current repository content. Hardware design files, if added later, will have their licensing and manufacturing information reviewed before publication.
+Do not publish credentials, access tokens, real account data, calendar events, meeting titles, participant names, or personal schedules. The demo exposes only fictional source states and derived availability. Hardware and live integrations require separate design and privacy review.
