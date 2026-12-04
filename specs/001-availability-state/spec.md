@@ -1,36 +1,38 @@
 # Specification 001: Availability State
 
-**Status:** proposal for validation.
+**Status:** working proposal with a local software prototype; behavior and scale remain to be validated.
 
 ## Purpose
 
-Show others whether it is a good time to interrupt, using a signal that the person using the space can understand and control.
+Help people at home or in a shared space understand whether someone can be interrupted, while respecting focus and keeping meeting details private. The long-term vision is an accessible physical signal. The current experiment is local software with fictional people, rooms, and sources.
 
-## Candidate sources
+## Current prototype behavior
 
-Manual control; Google Calendar and Google Meet; Outlook Calendar and Microsoft Teams. This list is provisional and does not imply account access or verified compatibility.
+1. Each person has a set of required evidence sources. A claim names a person, source, Available or Busy state, validity window, and receipt time.
+2. Claims are appended to an in-memory log. Reimporting an identical event ID is harmless; conflicting reuse of an ID fails.
+3. Corrections can replace a claim and retractions can remove one from subsequent replay. A snapshot can be replayed at a valid time using only evidence known by a given receipt time.
+4. The current demo policy yields Busy when a current source says Busy, Available only when all required sources say Available, and Unknown when evidence is missing or stale. An empty required-source list yields Unknown.
+5. A room's state derives from every assigned person: Busy if anyone is Busy; otherwise Unknown if anyone is Unknown; otherwise Available. An empty room or missing person yields Unknown.
+6. The browser demo uses synthetic source claims, a simulated clock, manual controls, textual state labels, and English/Spanish demo copy. It has no durable persistence or live account integration.
 
-## Expected behavior
+These precedence and aggregation rules are provisional. The demo does not yet explain every evidence path or offer an event-history UI.
 
-1. The light shows at least available, unavailable, and unknown states in distinguishable ways without relying on color alone.
-2. Manual control allows the person to set unavailable and return to a normal state.
-3. A scheduled meeting may suggest occupancy but does not prove that a call is active.
-4. An active call may exist without a calendar event.
-5. The precedence rule among sources is decided and documented before automation is enabled.
-6. The light receives only a derived state, with no meeting titles, participants, or calendar details.
-7. If a source is unavailable or authorization expires, the system avoids a false assertion of availability.
+## Acceptance criteria for the next development cycle
 
-## Pilot acceptance criteria
+- State derivation is deterministic across import order, duplicate imports, late arrivals, correction and retraction sequences, and validity-window boundaries. Tests compare the engine with a simpler independent reference model on generated synthetic histories.
+- Replaying a historical valid time at different knowledge times shows exactly when late or retracted evidence became known; a persisted log survives application restart without changing derived results.
+- No person or room is falsely confirmed Available when configured evidence is absent, expired, or unresolved. The interface shows a reason for Unknown and keeps list, room view, and history in agreement.
+- A synthetic scenario with a tentative target of 20 people, 10 rooms, four sources per person, and 100,000 events over six months is measured on the desktop. Any performance goal is set from an observed baseline; the target is not claimed as achieved today.
+- People can distinguish Available, Busy, and Unknown through text or shape as well as color, operate controls by keyboard with visible focus, and switch English/Spanish without losing state. User-visible copy moves to maintained locale catalogs.
 
-- Manual control changes the signal and allows it to be reverted.
-- Another person can distinguish states at the intended viewing distance without relying only on color.
-- Once an integration exists, loss of a connected source is visible in the interface or diagnostics.
-- No identifiable meeting data is exposed by the physical signal.
+## Planned work, not implemented
 
-## Out of scope for the first pilot
+Durable append-only storage and migration, source-specific freshness policies, configurable room assignments and policy, complete provenance and transition history, reference-model and generated tests, measured scale, Lingui localization, and a later hardware adapter that receives only the derived state.
 
-Account authentication, calendar access, automatic call detection, and a central-display connection. These integrations remain part of the product vision and require validation of capabilities, permissions, and privacy before implementation.
+## Product integrations and limits
 
-## Open questions
+Google Calendar, Google Meet, Outlook, and Microsoft Teams are candidate future sources. Their permissions and detection capabilities are unverified. The current local work uses synthetic data only and needs no real personal data, accounts, internet, GPU, Docker, or sound. The physical light, authentication, and production integrations are outside the current prototype.
 
-What does “available” mean for the person? From where must the signal be readable? Should a busy calendar event activate the light automatically? Can a real call be detected with the available permissions? Which source takes precedence, and for how long? Who can see the state?
+## Open decisions
+
+What constitutes sufficient evidence to confirm Available for each person? Should a manual Busy choice override every other source, and for how long? How are conflicting or simultaneously corrected claims explained? Can one person belong to multiple rooms, and how should a room with no assigned people behave? Which source details may be retained privately, and for how long? How should the eventual physical signal be read without color alone?
