@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Help people at home or in a shared space understand whether someone can be interrupted, while respecting focus and keeping meeting details private. The long-term vision is an accessible physical signal. The current experiment is local software with fictional people, rooms, and sources.
+Help people who share a place or coordinate remotely understand whether someone can be interrupted, while respecting focus and keeping meeting details private. A room can represent a physical or virtual group, subject to a documented membership policy. The long-term vision includes an accessible physical signal. The current experiment is local software with fictional people, rooms, and sources.
 
 ## Current prototype behavior
 

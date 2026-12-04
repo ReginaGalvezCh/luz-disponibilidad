@@ -1,6 +1,6 @@
 # Availability Light
 
-Availability Light began with a personal question: how can someone at home know whether it is a good moment to interrupt me without seeing my calendar or meeting details? The longer-term vision is a gentle physical signal. The current repository now contains a **local software prototype** for exploring that question with several fictional people and rooms. It does not contain a working light or live account integrations.
+Availability Light began with a personal question: how can someone at home know whether it is a good moment to interrupt me without seeing my calendar or meeting details? That question also matters when people coordinate remotely. The longer-term vision is a gentle, accessible signal for people sharing a place or working across rooms and distances. The current repository contains a **local software prototype** with fictional people and rooms. It does not contain a working light or live account integrations.
 
 ## What works today
 
@@ -27,7 +27,7 @@ Open the local URL printed by Vite. The demo keeps its log in memory and resets 
 
 ## Direction
 
-The intended project is a privacy-conscious evidence system for multiple people and rooms over simulated months of events. It should represent source validity, late and out-of-order observations, corrections and retractions, and explain why a state is Busy or Unknown. Deterministic replay must keep displayed person and room states consistent with the underlying evidence. A tentative test scenario is 20 people, 10 rooms, four sources per person, and 100,000 synthetic events over six simulated months; this is a target to validate, **not a measured capability**.
+The intended project is a privacy-conscious evidence system for multiple people and physical or virtual rooms over simulated months of events. It should represent source validity, late and out-of-order observations, corrections and retractions, and explain why a state is Busy or Unknown. Deterministic replay must keep displayed person and room states consistent with the underlying evidence. A tentative test scenario is 20 people, 10 rooms, four sources per person, and 100,000 synthetic events over six simulated months; this is a target to validate, **not a measured capability**.
 
 A later physical light should receive only a derived state. Google Calendar, Google Meet, Outlook, and Microsoft Teams remain candidate product integrations whose permissions and reliability have not been verified. The local prototype uses no real accounts or personal information.
 
